@@ -212,7 +212,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
-          name: "增强修改版 ${GITHUB_REF_NAME}"
+          name: "增强修改版 ${{ github.ref_name }}"
           tag_name: ${{ github.ref_name }}
           generate_release_notes: true
           body: |
