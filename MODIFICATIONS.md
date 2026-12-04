@@ -34,7 +34,7 @@
 
 | 文件 | 修改 |
 | --- | --- |
-| `desktop/package.json` | 版本改为 `0.9.3-enhanced.1`；产物名前缀改为 `CC-Haha-Enhanced`；关闭公证；移除 GitHub publish 配置，避免写入上游更新源 |
+| `desktop/package.json` | 版本改为 `0.9.3-enhanced.2`；产物名前缀改为 `CC-Haha-Enhanced`；关闭公证；移除 GitHub publish 配置，避免写入上游更新源 |
 | `desktop/src/stores/settingsStore.ts` | 默认关闭自动更新，避免被上游 Release 覆盖 |
 | `.github/workflows/release-enhanced.yml` | 新增：macOS/Windows/Linux 无签名构建与 Release 上传；macOS 复用上游已签名的 cu-helper |
 | `desktop/scripts/build-sidecars.ts` | 支持 `CC_HAHA_SKIP_CU_HELPER_BUILD=1`，无证书构建时跳过需要稳定身份的 cu-helper Swift 重建 |

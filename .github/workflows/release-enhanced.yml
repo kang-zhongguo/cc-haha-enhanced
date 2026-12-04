@@ -129,6 +129,10 @@ jobs:
         with:
           targets: ${{ matrix.target_triple }}
 
+      - name: Prefetch native Computer Use crates
+        if: matrix.platform != 'macos-latest'
+        run: cargo +stable fetch --locked --manifest-path native/agent-desktop/Cargo.toml --target ${{ matrix.target_triple }}
+
       # 无 Apple 证书时无法用稳定身份重建 cu-helper。直接复用上游官方
       # 0.9.3 已签名的 helper（同一版本，字节保持不变），并跳过 Swift 重建。
       - name: Stage upstream signed cu-helper (macOS, unsigned build)
