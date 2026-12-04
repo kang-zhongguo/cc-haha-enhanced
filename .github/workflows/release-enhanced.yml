@@ -25,12 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-14
-            target_triple: aarch64-apple-darwin
-            builder_args: --mac dmg zip --arm64
-            label: macOS-ARM64
-            arch: arm64
-            upstream_arch: arm64
+          # Apple Silicon 构建等 GitHub macos arm64 runner 稳定后再加回；
+          # 当前先发布 macOS Intel/x64，覆盖本机环境。
           - platform: macos-15-intel
             target_triple: x86_64-apple-darwin
             builder_args: --mac dmg zip --x64
