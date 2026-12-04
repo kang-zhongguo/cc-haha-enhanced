@@ -1,7 +1,7 @@
 {
   "name": "claude-code-desktop",
   "private": true,
-  "version": "0.9.3-enhanced.2",
+  "version": "0.9.3-enhanced.3",
   "description": "cc-haha 增强修改版：更稳定的桌面工作台，内置经典暖色/经典暗色主题。",
   "homepage": "https://github.com/NanmiCoder/cc-haha",
   "author": {
@@ -88,7 +88,14 @@
       "category": "Development",
       "maintainer": "NanmiCoder <relakkes@gmail.com>",
       "artifactName": "CC-Haha-Enhanced-${version}-Linux-${arch}.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "kang-zhongguo",
+        "repo": "cc-haha-enhanced"
+      }
+    ]
   },
   "scripts": {
     "dev": "vite",
