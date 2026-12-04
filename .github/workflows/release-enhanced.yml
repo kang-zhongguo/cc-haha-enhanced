@@ -1,0 +1,230 @@
+name: Release Enhanced (unsigned)
+
+# 增强修改版发布流水线。
+# 与上游 release-desktop.yml 的区别：
+#   - 不要求 Apple Developer ID / notarytool / SignPath 签名密钥；
+#   - macOS 产物为 ad-hoc 无签名构建，Windows 为未签名 NSIS；
+#   - 不生成自动更新元数据，避免覆盖用户主题（见 MODIFICATIONS.md）。
+on:
+  push:
+    tags: ['v*-enhanced.*']
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: 'Create as draft release'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target_triple: aarch64-apple-darwin
+            builder_args: --mac dmg zip --arm64
+            label: macOS-ARM64
+            arch: arm64
+            upstream_arch: arm64
+          - platform: macos-latest
+            target_triple: x86_64-apple-darwin
+            builder_args: --mac dmg zip --x64
+            label: macOS-x64
+            arch: x64
+            upstream_arch: x64
+          - platform: ubuntu-22.04
+            target_triple: x86_64-unknown-linux-gnu
+            builder_args: --linux AppImage deb --x64
+            label: Linux-x64
+            arch: x64
+          - platform: ubuntu-22.04-arm
+            target_triple: aarch64-unknown-linux-gnu
+            builder_args: --linux AppImage deb --arm64
+            label: Linux-ARM64
+            arch: arm64
+          - platform: windows-latest
+            target_triple: x86_64-pc-windows-msvc
+            builder_args: --win nsis --x64
+            label: Windows-x64
+            arch: x64
+          - platform: windows-latest
+            target_triple: aarch64-pc-windows-msvc
+            builder_args: --win nsis --arm64
+            label: Windows-ARM64
+            arch: arm64
+
+    runs-on: ${{ matrix.platform }}
+    name: Build (${{ matrix.label }})
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "value=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Validate tag matches version
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          EXPECTED="v${{ steps.version.outputs.value }}"
+          if [ "${GITHUB_REF_NAME}" != "$EXPECTED" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} 与 desktop/package.json 版本 ${EXPECTED} 不一致"
+            exit 1
+          fi
+
+      - name: Install Linux dependencies
+        if: contains(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libfuse2 rpm
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install root dependencies
+        run: bun install
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: bun install --cpu="*"
+
+      - name: Install adapter dependencies
+        working-directory: adapters
+        run: bun install
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: bun install --frozen-lockfile
+
+      - name: Prepare bundled ripgrep
+        working-directory: desktop
+        env:
+          SIDECAR_TARGET_TRIPLE: ${{ matrix.target_triple }}
+        run: bun run prepare:ripgrep
+
+      - name: Prepare bundled Cloudflare connector
+        working-directory: desktop
+        env:
+          SIDECAR_TARGET_TRIPLE: ${{ matrix.target_triple }}
+        run: bun run prepare:cloudflared
+
+      - name: Setup Rust toolchain for native Computer Use
+        if: matrix.platform != 'macos-latest'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target_triple }}
+
+      # 无 Apple 证书时无法用稳定身份重建 cu-helper。直接复用上游官方
+      # 0.9.3 已签名的 helper（同一版本，字节保持不变），并跳过 Swift 重建。
+      - name: Stage upstream signed cu-helper (macOS, unsigned build)
+        if: matrix.platform == 'macos-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/NanmiCoder/cc-haha/releases/download/v0.9.3/Claude-Code-Haha-0.9.3-macOS-${{ matrix.upstream_arch }}-update.zip"
+          mkdir -p "$RUNNER_TEMP/upstream-mac"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/upstream.zip" "$url"
+          unzip -q "$RUNNER_TEMP/upstream.zip" -d "$RUNNER_TEMP/upstream-mac"
+          src="$(find "$RUNNER_TEMP/upstream-mac" -type d -name 'cc-haha-computer-use.app' | head -1)"
+          [ -n "$src" ] || { echo "::error::上游包中未找到 cc-haha-computer-use.app"; exit 1; }
+          mkdir -p desktop/src-tauri/binaries
+          ditto "$src" desktop/src-tauri/binaries/cc-haha-computer-use.app
+          codesign --verify --deep --strict desktop/src-tauri/binaries/cc-haha-computer-use.app
+
+      - name: Build sidecars
+        working-directory: desktop
+        env:
+          BUN_INSTALL_CACHE_DIR: ${{ runner.temp }}/bun-install-cache
+          SIDECAR_TARGET_TRIPLE: ${{ matrix.target_triple }}
+          CC_HAHA_SKIP_CU_HELPER_BUILD: ${{ matrix.platform == 'macos-latest' && '1' || '0' }}
+        run: bun run build:sidecars
+
+      - name: Build renderer and Electron bundles
+        working-directory: desktop
+        run: |
+          bun run build
+          bun run build:electron
+
+      - name: Rebuild node-pty for Linux glibc floor
+        if: startsWith(matrix.platform, 'ubuntu')
+        working-directory: desktop
+        run: bash ./scripts/rebuild-node-pty-linux.sh
+
+      - name: Package unsigned artifacts
+        working-directory: desktop
+        env:
+          # 无签名构建：不要让 electron-builder 自动发现本机证书。
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node ./node_modules/electron-builder/out/cli/cli.js ${{ matrix.builder_args }} --publish never
+
+      - name: Ad-hoc sign macOS app (unsigned distribution)
+        if: matrix.platform == 'macos-latest'
+        working-directory: desktop
+        run: |
+          set -euo pipefail
+          app="$(find build-artifacts/electron -maxdepth 2 -name '*.app' -type d | head -1)"
+          [ -n "$app" ] || { echo "::error::未找到 macOS .app"; exit 1; }
+          codesign --force --deep --sign - "$app"
+          echo "已 ad-hoc 签名: $app"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: enhanced-${{ matrix.label }}
+          path: |
+            desktop/build-artifacts/electron/*.dmg
+            desktop/build-artifacts/electron/*.zip
+            desktop/build-artifacts/electron/*.exe
+            desktop/build-artifacts/electron/*.AppImage
+            desktop/build-artifacts/electron/*.deb
+          if-no-files-found: error
+
+  release:
+    # 手动触发时只构建并上传 Actions artifacts；正式发布请推送 v*.*-enhanced.* tag。
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: enhanced-*
+          merge-multiple: true
+          path: dist
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
+          name: "增强修改版 ${GITHUB_REF_NAME}"
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            cc-haha 增强修改版，基于上游 v0.9.3。
+
+            - 内置「经典暖色」（v0.3.2）与「经典暗色」（v0.4.3）
+            - 默认关闭自动更新，避免被上游覆盖
+            - macOS / Windows 为无签名构建，首次打开需手动放行
+            - 修改清单见仓库 MODIFICATIONS.md
+          files: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb

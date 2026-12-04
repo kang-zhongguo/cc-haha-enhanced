@@ -1,8 +1,8 @@
 {
   "name": "claude-code-desktop",
   "private": true,
-  "version": "0.9.3",
-  "description": "Desktop coding agent workbench for cc-haha.",
+  "version": "0.9.3-enhanced.1",
+  "description": "cc-haha 增强修改版：更稳定的桌面工作台，内置经典暖色/经典暗色主题。",
   "homepage": "https://github.com/NanmiCoder/cc-haha",
   "author": {
     "name": "NanmiCoder",
@@ -57,11 +57,11 @@
         "cc-haha-computer-use\\.app",
         "claude-sidecar-[^/]+$"
       ],
-      "notarize": true,
-      "artifactName": "Claude-Code-Haha-${version}-macOS-${arch}-update.${ext}"
+      "notarize": false,
+      "artifactName": "CC-Haha-Enhanced-${version}-macOS-${arch}-update.${ext}"
     },
     "dmg": {
-      "artifactName": "Claude-Code-Haha-${version}-macOS-${arch}.${ext}"
+      "artifactName": "CC-Haha-Enhanced-${version}-macOS-${arch}.${ext}"
     },
     "win": {
       "target": "nsis",
@@ -77,7 +77,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "include": "build/installer.nsh",
-      "artifactName": "Claude-Code-Haha-${version}-Windows-${arch}-Setup.${ext}"
+      "artifactName": "CC-Haha-Enhanced-${version}-Windows-${arch}-Setup.${ext}"
     },
     "linux": {
       "target": [
@@ -87,15 +87,8 @@
       "icon": "src-tauri/icons",
       "category": "Development",
       "maintainer": "NanmiCoder <relakkes@gmail.com>",
-      "artifactName": "Claude-Code-Haha-${version}-Linux-${arch}.${ext}"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "NanmiCoder",
-        "repo": "cc-haha"
-      }
-    ]
+      "artifactName": "CC-Haha-Enhanced-${version}-Linux-${arch}.${ext}"
+    }
   },
   "scripts": {
     "dev": "vite",

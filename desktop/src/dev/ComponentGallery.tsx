@@ -36,7 +36,7 @@ import { ZoomControls, type ZoomControlsLabels } from '@/components/ui/ZoomContr
 import { BrandSeal } from '@/components/composite/BrandSeal'
 import { ZOOM_MAX, ZOOM_MIN, stepZoom, zoomPercent } from '@/lib/zoomPan'
 import { useTeamStore } from '@/stores/teamStore'
-import { THEME_MODES } from '@/types/settings'
+import { isDarkTheme, THEME_MODES } from '@/types/settings'
 import type {
   AgentColor,
   TeamDetail,
@@ -458,7 +458,7 @@ export function ComponentGallery() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
+    document.documentElement.style.colorScheme = isDarkTheme(theme) ? 'dark' : 'light'
   }, [theme])
 
   useEffect(() => {

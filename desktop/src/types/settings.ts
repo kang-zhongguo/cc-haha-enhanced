@@ -5,31 +5,32 @@ export type PermissionMode = 'default' | 'acceptEdits' | 'auto' | 'plan' | 'bypa
 export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type ReasoningEffortLevel = EffortLevel
 /**
- * The two canonical Direction C (Warm Editorial Studio) palettes: pure white
- * light and matte charcoal dark. Each name matches a `[data-theme]` block in
+ * Four palettes: the two canonical Direction C (Warm Editorial Studio)
+ * palettes (pure white light, matte charcoal dark) plus the classic palettes
+ * restored from v0.3.2/v0.4.3 — warm paper (`light`) and the black-and-amber
+ * night (`dark-warm`). Each name matches a `[data-theme]` block in
  * theme/globals.css.
  *
- * Legacy themes (`light`, `paper`, `warm-classic`, `celadon` -> `white`;
+ * Legacy themes (`paper`, `warm-classic` -> `light`; `celadon` -> `white`;
  * `ink-blue`, `neutral-dark` -> `dark`) are forward-migrated in
  * `normalizeThemeMode()`, `theme/systemAppearance.ts`, `index.html`, and
  * `lib/persistenceMigrations.ts`.
  */
-export const THEME_MODES = ['white', 'dark'] as const
+export const THEME_MODES = ['white', 'light', 'dark', 'dark-warm'] as const
 export type ThemeMode = (typeof THEME_MODES)[number]
 
-/** The dark palette. Drives `color-scheme` and Mermaid. */
-export const DARK_THEME_MODES = ['dark'] as const
+/** The dark palettes. Drive `color-scheme` and Mermaid. */
+export const DARK_THEME_MODES = ['dark', 'dark-warm'] as const
 export type DarkThemeMode = (typeof DARK_THEME_MODES)[number]
 
-/** The light palette. */
-export const LIGHT_THEME_MODES = ['white'] as const
+/** The light palettes. */
+export const LIGHT_THEME_MODES = ['white', 'light'] as const
 export type LightThemeMode = (typeof LIGHT_THEME_MODES)[number]
 
 /** Forward-migration map for retired theme keys. */
 export const LEGACY_THEME_MIGRATIONS: Readonly<Record<string, ThemeMode>> = {
-  light: 'white',
-  paper: 'white',
-  'warm-classic': 'white',
+  paper: 'light',
+  'warm-classic': 'light',
   celadon: 'white',
   'ink-blue': 'dark',
   'neutral-dark': 'dark',

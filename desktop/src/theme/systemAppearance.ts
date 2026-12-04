@@ -51,7 +51,9 @@ export const DEFAULT_DARK_THEME: DarkThemeMode = 'dark'
  */
 export const THEME_BACKGROUNDS: Record<ThemeMode, string> = {
   white: '#FFFFFF',
+  light: '#FAF9F5',
   dark: '#181818',
+  'dark-warm': '#0E0E0E',
 }
 
 /**

@@ -163,12 +163,15 @@ describe('stored appearance preferences', () => {
     expect(readStoredFollowSystemTheme(window.localStorage)).toBe(false)
   })
 
-  it('forward-migrates legacy persisted themes to white or dark', () => {
-    for (const legacyLight of ['light', 'paper', 'warm-classic', 'celadon']) {
+  it('forward-migrates legacy persisted themes onto their closest ground', () => {
+    for (const legacyLight of ['light', 'paper', 'warm-classic']) {
       window.localStorage.setItem('cc-haha-theme', legacyLight)
-      expect(readStoredTheme(window.localStorage), legacyLight).toBe('white')
-      expect(readStoredLightTheme(window.localStorage), legacyLight).toBe('white')
+      expect(readStoredTheme(window.localStorage), legacyLight).toBe('light')
+      expect(readStoredLightTheme(window.localStorage), legacyLight).toBe('light')
     }
+    window.localStorage.setItem('cc-haha-theme', 'celadon')
+    expect(readStoredTheme(window.localStorage)).toBe('white')
+    expect(readStoredLightTheme(window.localStorage)).toBe('white')
 
     for (const legacyDark of ['ink-blue', 'neutral-dark']) {
       window.localStorage.setItem('cc-haha-theme', legacyDark)

@@ -2912,6 +2912,8 @@ export const kr: Record<TranslationKey, string> = {
   'settings.general.appearance.celadon': '청자',
   'settings.general.appearance.inkBlue': '먹빛 블루',
   'settings.general.appearance.dark': '다크',
+  'settings.general.appearance.classicWarm': '클래식 웜',
+  'settings.general.appearance.classicDark': '클래식 다크',
   'settings.general.appearance.neutralDark': '다크 그레이',
   'settings.general.appearance.white': '라이트',
   'settings.general.appearance.followSystem': '시스템 설정 따르기',

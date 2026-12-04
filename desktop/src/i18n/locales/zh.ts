@@ -2907,6 +2907,8 @@ export const zh: Record<TranslationKey, string> = {
   'settings.general.appearance.celadon': '青瓷',
   'settings.general.appearance.inkBlue': '墨夜蓝',
   'settings.general.appearance.dark': '深色',
+  'settings.general.appearance.classicWarm': '经典暖色',
+  'settings.general.appearance.classicDark': '经典暗色',
   'settings.general.appearance.neutralDark': '深灰',
   'settings.general.appearance.white': '浅色',
   'settings.general.appearance.followSystem': '跟随系统',

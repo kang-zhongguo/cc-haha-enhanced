@@ -12,7 +12,7 @@
 
    Every dark ground is listed. Binding only the theme literally named `dark`
    would silently render the light branch on the other dark palettes. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="dark-warm"], [data-theme="dark-warm"] *));
 
 /* ─── Self-hosted fonts (no Google CDN dependency) ────────────── */
 
@@ -262,7 +262,8 @@
 
 /* On dark grounds a light thumb on a light track disappears; the brand
    rim keeps it legible. */
-[data-theme="dark"] .settings-zoom-control {
+[data-theme="dark"] .settings-zoom-control,
+[data-theme="dark-warm"] .settings-zoom-control {
   --settings-zoom-track-empty: var(--color-surface-container-highest);
   --settings-zoom-thumb-bg: var(--color-surface-bright);
   --settings-zoom-thumb-border: var(--color-brand);
@@ -607,7 +608,8 @@
   --color-terminal-ansi-bright-white: #FFFFFF;
 }
 
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="dark-warm"] {
   --color-terminal-ansi-black: #181818;
   --color-terminal-ansi-red: #F67576;
   --color-terminal-ansi-green: #85DF7B;
@@ -845,6 +847,184 @@
   --cc-ac-rgb: 1, 105, 204;
   --cc-er-rgb: 186, 38, 35;
   --cc-scrim-rgb: 13, 13, 13;
+}
+
+/* Light — Classic Warm Paper (restored from v0.3.2)
+   Warm cream ground with the original rust/terracotta accent. Values are
+   lifted from the pre-0.8 `[data-theme="light"]` palette and re-expressed as
+   `--cc-*` source tokens so the shared semantic layer paints them. */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --cc-bg: #FAF9F5;
+  --cc-paper: #FAF9F5;
+  --cc-s0: #F4F4F0;
+  --cc-s1: #E9E8E4;
+  --cc-s2: #EFEEEA;
+  --cc-user-msg: #EFEEEA;
+  --cc-bd: #E3E2DF;
+  --cc-bd2: #DAC1BA;
+  /* Control boundary — clears WCAG 1.4.11's 3:1 on the card lining. */
+  --cc-bd-strong: #87736D;
+  /* Tab strip. */
+  --cc-tab-edge: #CDB6AE;
+  --cc-tab-sep: #E0D2CB;
+  --cc-t1: #1B1C1A;
+  --cc-t2: #54433E;
+  --cc-t3: #6F5D56;
+
+  /* Rust / terracotta interactive accent */
+  --cc-ac: #8F482F;
+  --cc-ac2: #AD5F45;
+  --cc-ac-soft: #FFDBD0;
+  --cc-ac-soft-hover: #FFC9BA;
+  --cc-ac-border: #FFB59D;
+  --cc-ac-ink: #8F3217;
+  --cc-on-ac: #FFFFFF;
+
+  --cc-ok: #16A34A;
+  --cc-ok-soft: #E8F5E2;
+  --cc-ok-ink: #1A7F37;
+  --cc-wn: #CA8A04;
+  --cc-wn-soft: #FFF3D6;
+  --cc-wn-ink: #8A5A02;
+  --cc-er: #BA1A1A;
+  --cc-er-soft: #FFDAD6;
+  --cc-er-soft-hover: #FFC9C3;
+  --cc-er-ink: #93000A;
+  --cc-info: #2D628F;
+  --cc-info-soft: #E4F1FF;
+  --cc-info-ink: #1D4C73;
+
+  --cc-teal: #3B7068;
+  --cc-teal-soft: #EEF5F3;
+  --cc-teal-border: #BCCDC8;
+  --cc-teal-icon: #E7F1EE;
+
+  --cc-diff-add: #E8F5E2;
+  --cc-diff-add-gutter: #D4EDCA;
+  --cc-diff-add-word: #B8E4A8;
+  --cc-diff-del: #FDECEA;
+  --cc-diff-del-gutter: #F9D4D0;
+  --cc-diff-del-word: #F5B8B4;
+  --cc-diff-mark: #FFF5D6;
+  --cc-diff-mark-gutter: #FFECB3;
+  --cc-code: #FDFCF9;
+
+  --cc-heat-0: #EFEEEA;
+  --cc-heat-1: #FBE9E2;
+  --cc-heat-2: #FFDBD0;
+  --cc-heat-3: #FFB59D;
+  --cc-heat-4: #8F482F;
+
+  --cc-series-1: #058D85;
+  --cc-series-2: #86412C;
+  --cc-series-3: #5066A3;
+  --cc-series-4: #99732B;
+  --cc-series-5: #A6A6A6;
+
+  --cc-shadow-card: 0 0 0 0.5px rgba(27, 28, 26, 0.06), 0 1px 2px rgba(27, 28, 26, 0.04), 0 4px 12px -4px rgba(65, 54, 48, 0.08);
+  --cc-shadow-composer: 0 0 0 1px rgba(27, 28, 26, 0.05), 0 2px 8px rgba(65, 54, 48, 0.06), 0 8px 20px -10px rgba(65, 54, 48, 0.10);
+  --cc-shadow-overlay: 0 0 0 0.5px rgba(27, 28, 26, 0.08), 0 2px 6px rgba(27, 28, 26, 0.05), 0 10px 24px -8px rgba(65, 54, 48, 0.14);
+
+  --cc-bg-rgb: 250, 249, 245;
+  --cc-paper-rgb: 250, 249, 245;
+  --cc-s1-rgb: 233, 232, 228;
+  --cc-t1-rgb: 27, 28, 26;
+  --cc-t2-rgb: 84, 67, 62;
+  --cc-bd2-rgb: 218, 193, 186;
+  --cc-ac-rgb: 143, 72, 47;
+  --cc-er-rgb: 186, 26, 26;
+  --cc-scrim-rgb: 27, 28, 26;
+}
+
+/* Dark — Classic Ink Amber (restored from v0.4.3)
+   Near-black ink ground with the original warm amber/orange accent. Values
+   are lifted from the pre-0.8 `[data-theme="dark"]` palette and re-expressed
+   as `--cc-*` source tokens. */
+[data-theme="dark-warm"] {
+  color-scheme: dark;
+
+  --cc-bg: #0E0E0E;
+  --cc-paper: #0E0E0E;
+  --cc-s0: #171615;
+  --cc-s1: #2A2929;
+  --cc-s2: #201F1F;
+  --cc-user-msg: #201F1F;
+  --cc-bd: #2A201C;
+  --cc-bd2: #5A4138;
+  /* Control boundary — clears WCAG 1.4.11's 3:1 on the card lining. */
+  --cc-bd-strong: #8D7F7A;
+  /* Tab strip. */
+  --cc-tab-edge: #3A2C26;
+  --cc-tab-sep: #332822;
+  --cc-t1: #E5E2E1;
+  --cc-t2: #CBBDB7;
+  --cc-t3: #9A8D88;
+
+  /* Warm amber interactive accent */
+  --cc-ac: #FFB59F;
+  --cc-ac2: #FF6E40;
+  --cc-ac-soft: #33201A;
+  --cc-ac-soft-hover: #452A21;
+  --cc-ac-border: #7A4A38;
+  --cc-ac-ink: #FFD4C8;
+  --cc-on-ac: #2C120B;
+
+  --cc-ok: #7EDB8B;
+  --cc-ok-soft: #1B2A1D;
+  --cc-ok-ink: #8EEA9A;
+  --cc-wn: #F7C46C;
+  --cc-wn-soft: #2C2717;
+  --cc-wn-ink: #FFD68F;
+  --cc-er: #FFB4AB;
+  --cc-er-soft: #331A18;
+  --cc-er-soft-hover: #452220;
+  --cc-er-ink: #FFDAD6;
+  --cc-info: #74E0F7;
+  --cc-info-soft: #11262A;
+  --cc-info-ink: #A0ECFA;
+
+  --cc-teal: #7DD3C7;
+  --cc-teal-soft: #1D2423;
+  --cc-teal-border: #334743;
+  --cc-teal-icon: #22302E;
+
+  --cc-diff-add: #16271D;
+  --cc-diff-add-gutter: #1C3325;
+  --cc-diff-add-word: #23422F;
+  --cc-diff-del: #2D1919;
+  --cc-diff-del-gutter: #3B2020;
+  --cc-diff-del-word: #4C2828;
+  --cc-diff-mark: #2A2316;
+  --cc-diff-mark-gutter: #362D1C;
+  --cc-code: #0E0E0E;
+
+  --cc-heat-0: #242322;
+  --cc-heat-1: #3A2823;
+  --cc-heat-2: #674032;
+  --cc-heat-3: #A76549;
+  --cc-heat-4: #FFB59F;
+
+  --cc-series-1: #35A69D;
+  --cc-series-2: #AD644E;
+  --cc-series-3: #6177B6;
+  --cc-series-4: #99732B;
+  --cc-series-5: #ADADAD;
+
+  --cc-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.26), 0 4px 12px -4px rgba(0, 0, 0, 0.32);
+  --cc-shadow-composer: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 2px 8px rgba(0, 0, 0, 0.28), 0 10px 24px -10px rgba(0, 0, 0, 0.40);
+  --cc-shadow-overlay: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 2px 8px rgba(0, 0, 0, 0.30), 0 12px 28px -8px rgba(0, 0, 0, 0.46);
+
+  --cc-bg-rgb: 14, 14, 14;
+  --cc-paper-rgb: 14, 14, 14;
+  --cc-s1-rgb: 42, 41, 41;
+  --cc-t1-rgb: 229, 226, 225;
+  --cc-t2-rgb: 203, 189, 183;
+  --cc-bd2-rgb: 90, 65, 56;
+  --cc-ac-rgb: 255, 181, 159;
+  --cc-er-rgb: 255, 180, 171;
+  --cc-scrim-rgb: 6, 6, 6;
 }
 
 /* Dark — Codex Pure Neutral */
@@ -1366,6 +1546,97 @@
 
 /* Dark theme: Codex syntax ramp & crisp neutral elevation. */
 [data-theme="dark"] {
+  --color-file-typescript-container: #203B55;
+  --color-on-file-typescript-container: #92CAF7;
+  --color-file-javascript-container: #BFA453;
+  --color-on-file-javascript-container: #221C0C;
+
+  --color-code-comment: #999999;
+  --color-code-string: #85DF7B;
+  --color-code-keyword: #F67576;
+  --color-code-function: #B06DFF;
+  --color-code-number: #6DCBF4;
+  --color-code-property: #FA994C;
+  --color-code-type: #B06DFF;
+  --color-code-parameter: var(--cc-t1);
+  --color-code-punctuation: #999999;
+
+  --color-diff-syntax-comment: #999999;
+  --color-diff-syntax-string: #85DF7B;
+  --color-diff-syntax-number: #6DCBF4;
+  --color-diff-syntax-regexp: #6DCBF4;
+  --color-diff-syntax-keyword: #F67576;
+  --color-diff-syntax-variable: #FA994C;
+  --color-diff-syntax-parameter: #999999;
+  --color-diff-syntax-property: #FA994C;
+  --color-diff-syntax-function: #B06DFF;
+  --color-diff-syntax-type: #B06DFF;
+  --color-diff-syntax-punctuation: #999999;
+
+  --color-selection-fg: var(--cc-t1);
+  /* Dark mode runs the background at the bottom of the ramp, so a lifted
+     surface climbs to `--cc-s1` (#282828), not `--cc-bg` (#181818). */
+  --color-surface-dialog: var(--cc-s1);
+  /* Lit neutral thumb on dark tracks so unchecked switches stay legible. */
+  --color-switch-thumb: var(--cc-t1);
+  --color-btn-soft-bg: var(--cc-bd);
+  --color-btn-soft-hover: var(--cc-bd2);
+  --glass-blur: 18px;
+  --glass-saturation: 1.1;
+  --color-surface-glass: rgba(33, 33, 33, 0.98);
+  --color-surface-dialog-glass: rgba(40, 40, 40, 0.96);
+  --color-surface-composer-glass: rgba(38, 38, 38, 0.98);
+  --color-sidebar-glass: rgba(19, 19, 19, 0.92);
+  --color-surface-glass-border: rgba(255, 255, 255, 0.09);
+  --glass-top-rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+  --shadow-dialog-glass: 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.28), 0 18px 40px -14px rgba(0, 0, 0, 0.48);
+  --shadow-dropdown-glass: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 2px 8px rgba(0, 0, 0, 0.28), 0 12px 28px -8px rgba(0, 0, 0, 0.44);
+  --bevel-surface-rest: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.16);
+  --bevel-surface-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  --bevel-cta-rest: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.26);
+  --bevel-cta-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.26);
+  --v6c-wall: #131313;
+  --v6c-wall-base: #131313;
+  --v6c-seal-wash: rgba(255, 255, 255, 0.04);
+  --v6c-switch-track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --v6c-switch-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+  --v6c-switch-checked-fill: var(--cc-ac);
+  --v6c-canvas-top-light: linear-gradient(180deg, rgba(var(--cc-paper-rgb), 0) 0%, rgba(var(--cc-paper-rgb), 0) 96px);
+  --v6c-raised-fill: #282828;
+  --v6c-raised-fill-hover: #303030;
+  --v6c-field-fill: #1F1F1F;
+  --v6c-field-ring: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+  --v6c-track-fill: #141414;
+  --v6c-row-highlight: #333333;
+  --v6c-row-highlight-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+  /* Codex monochrome primary submit key on dark ground: crisp white button + dark icon. */
+  --v6c-send-fill: #FFFFFF;
+  --v6c-send-fill-hover: #E8E8E8;
+  --v6c-send-fill-pressed: #D4D4D4;
+  --v6c-send-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --v6c-send-shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+  --v6c-send-fg: #141414;
+  --v6c-ring-running: inset 0 0 0 1.5px rgba(102, 181, 255, 0.36);
+  --v6c-ring-waiting: inset 0 0 0 1.5px rgba(255, 133, 73, 0.38);
+  --v6c-ring-success: inset 0 0 0 1.5px rgba(64, 201, 119, 0.34);
+  --v6c-ring-error: inset 0 0 0 1.5px rgba(250, 66, 62, 0.42);
+  --app-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --app-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+  --composer-seam-shade: rgba(0, 0, 0, 0.22);
+  --composer-seam-wash: rgba(255, 255, 255, 0.012);
+  --color-modal-scrim: rgba(var(--cc-scrim-rgb), 0.64);
+  --color-overlay-scrim: rgba(var(--cc-scrim-rgb), 0.52);
+  --shadow-button-primary: 0 0 0 0.5px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.26);
+  --shadow-segment: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-raised: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.26);
+  --shadow-focus-ring: 0 0 0 2px rgba(var(--cc-ac-rgb), 0.34);
+  --color-activity-tooltip-border: rgba(var(--cc-bg-rgb), 0.28);
+}
+
+/* Classic dark theme: same syntax ramp & elevation. */
+[data-theme="dark-warm"] {
   --color-file-typescript-container: #203B55;
   --color-on-file-typescript-container: #92CAF7;
   --color-file-javascript-container: #BFA453;
@@ -3582,6 +3853,13 @@ html[data-theme='dark'] .pet-activity-card {
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 12px 30px rgba(0, 0, 0, 0.24);
 }
+html[data-theme='dark-warm'] .pet-activity-card {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(24, 24, 24, 0.84);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 30px rgba(0, 0, 0, 0.24);
+}
 
 .pet-session-list {
   display: flex;
@@ -3617,6 +3895,9 @@ html[data-theme='dark'] .pet-activity-card {
 }
 
 html[data-theme='dark'] .pet-session-list > [role='listitem'] + [role='listitem'] {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+html[data-theme='dark-warm'] .pet-session-list > [role='listitem'] + [role='listitem'] {
   border-top-color: rgba(255, 255, 255, 0.07);
 }
 
@@ -3681,6 +3962,9 @@ html[data-theme='dark'] .pet-session-list > [role='listitem'] + [role='listitem'
 }
 
 html[data-theme='dark'] .pet-session-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-theme='dark-warm'] .pet-session-row:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -3757,8 +4041,17 @@ html[data-theme='dark'] .pet-panel-toggle {
   background: rgba(36, 36, 36, 0.86);
   color: rgba(235, 235, 235, 0.62);
 }
+html[data-theme='dark-warm'] .pet-panel-toggle {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(36, 36, 36, 0.86);
+  color: rgba(235, 235, 235, 0.62);
+}
 
 html[data-theme='dark'] .pet-panel-toggle:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 1);
+}
+html[data-theme='dark-warm'] .pet-panel-toggle:hover {
   background: rgba(255, 255, 255, 0.09);
   color: rgba(255, 255, 255, 1);
 }

@@ -268,7 +268,8 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
   desktopTerminal: DEFAULT_DESKTOP_TERMINAL_SETTINGS,
   webSearch: { mode: 'auto', tavilyApiKey: '', braveApiKey: '', deepseekApiKey: '' },
   updateProxy: DEFAULT_UPDATE_PROXY_SETTINGS,
-  autoUpdateEnabled: true,
+  // 增强修改版：默认关闭自动更新，避免被上游 Release 覆盖主题。
+  autoUpdateEnabled: false,
   network: DEFAULT_NETWORK_SETTINGS,
   cleanupPeriodDays: null,
   traceCapture: DEFAULT_TRACE_CAPTURE_SETTINGS,

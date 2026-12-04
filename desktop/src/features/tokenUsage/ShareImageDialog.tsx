@@ -18,7 +18,9 @@ import type { DailyModelSeries, RankedModel } from './usageModel'
 
 const THEME_LABEL_KEYS: Record<ThemeMode, TranslationKey> = {
   white: 'settings.general.appearance.white',
+  light: 'settings.general.appearance.classicWarm',
   dark: 'settings.general.appearance.dark',
+  'dark-warm': 'settings.general.appearance.classicDark',
 }
 
 type Props = {

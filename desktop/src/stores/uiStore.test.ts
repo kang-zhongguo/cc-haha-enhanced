@@ -78,7 +78,7 @@ describe('uiStore theme handling', () => {
   it('cycles between light and dark palettes and wraps back to light', async () => {
     const { useUIStore } = await import('./uiStore')
 
-    const cycle = ['dark', 'white']
+    const cycle = ['light', 'dark', 'dark-warm', 'white']
     for (const expected of cycle) {
       useUIStore.getState().toggleTheme()
       expect(useUIStore.getState().theme).toBe(expected)
@@ -358,12 +358,12 @@ describe('uiStore following the system appearance', () => {
     initializeTheme()
     expect(useUIStore.getState().followSystemTheme).toBe(true)
 
-    // white -> dark, the next palette in the rotation.
+    // white -> light, the next palette in the rotation.
     useUIStore.getState().toggleTheme()
 
     expect(useUIStore.getState().followSystemTheme).toBe(false)
     media.emit(false)
-    expect(useUIStore.getState().theme).toBe('dark')
+    expect(useUIStore.getState().theme).toBe('light')
     teardownTheme()
   })
 

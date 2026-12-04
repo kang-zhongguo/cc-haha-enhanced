@@ -2910,6 +2910,8 @@ export const jp: Record<TranslationKey, string> = {
   'settings.general.appearance.celadon': '青磁',
   'settings.general.appearance.inkBlue': '墨夜ブルー',
   'settings.general.appearance.dark': 'ダーク',
+  'settings.general.appearance.classicWarm': 'クラシックウォーム',
+  'settings.general.appearance.classicDark': 'クラシックダーク',
   'settings.general.appearance.neutralDark': 'ダークグレー',
   'settings.general.appearance.white': 'ライト',
   'settings.general.appearance.followSystem': 'システムに合わせる',

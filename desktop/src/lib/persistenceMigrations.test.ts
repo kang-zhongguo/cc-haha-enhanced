@@ -250,14 +250,14 @@ describe('desktop persistence migrations', () => {
     expect(window.localStorage.getItem('cc-haha-theme')).toBe('white')
   })
 
-  test('forward-migrates all legacy light themes to white instead of resetting them', () => {
-    for (const legacyLight of ['light', 'paper', 'warm-classic', 'celadon']) {
+  test('forward-migrates all legacy light themes onto their closest ground instead of resetting them', () => {
+    for (const [legacyLight, expected] of [['paper', 'light'], ['warm-classic', 'light'], ['celadon', 'white']] as const) {
       window.localStorage.setItem('cc-haha-theme', legacyLight)
 
       const report = runDesktopPersistenceMigrations()
 
       expect(report.migratedKeys, legacyLight).toContain('cc-haha-theme')
-      expect(window.localStorage.getItem('cc-haha-theme'), legacyLight).toBe('white')
+      expect(window.localStorage.getItem('cc-haha-theme'), legacyLight).toBe(expected)
     }
   })
 
@@ -273,19 +273,19 @@ describe('desktop persistence migrations', () => {
   })
 
   test('applies legacy theme migrations to the light and dark halves of follow-the-system', () => {
-    window.localStorage.setItem('cc-haha-light-theme', 'light')
+    window.localStorage.setItem('cc-haha-light-theme', 'paper')
     window.localStorage.setItem('cc-haha-dark-theme', 'ink-blue')
 
     const report = runDesktopPersistenceMigrations()
 
     expect(report.migratedKeys).toContain('cc-haha-light-theme')
     expect(report.migratedKeys).toContain('cc-haha-dark-theme')
-    expect(window.localStorage.getItem('cc-haha-light-theme')).toBe('white')
+    expect(window.localStorage.getItem('cc-haha-light-theme')).toBe('light')
     expect(window.localStorage.getItem('cc-haha-dark-theme')).toBe('dark')
   })
 
-  test('preserves both canonical Direction C palettes', () => {
-    for (const theme of ['white', 'dark']) {
+  test('preserves every canonical palette', () => {
+    for (const theme of ['white', 'light', 'dark', 'dark-warm']) {
       window.localStorage.setItem('cc-haha-theme', theme)
 
       const report = runDesktopPersistenceMigrations()
@@ -299,14 +299,14 @@ describe('desktop persistence migrations', () => {
     if (schema !== undefined) localStorage.setItem(DESKTOP_PERSISTENCE_VERSION_KEY, schema)
     localStorage.setItem('cc-haha-theme', 'neutral-dark')
     localStorage.setItem('cc-haha-follow-system-theme', '1')
-    localStorage.setItem('cc-haha-light-theme', 'light')
+    localStorage.setItem('cc-haha-light-theme', 'paper')
     localStorage.setItem('cc-haha-dark-theme', 'neutral-dark')
     localStorage.setItem('unrelated-user-key', 'keep')
     runDesktopPersistenceMigrations()
 
     expect(localStorage.getItem('cc-haha-theme')).toBe('dark')
     expect(localStorage.getItem('cc-haha-follow-system-theme')).toBe('1')
-    expect(localStorage.getItem('cc-haha-light-theme')).toBe('white')
+    expect(localStorage.getItem('cc-haha-light-theme')).toBe('light')
     expect(localStorage.getItem('cc-haha-dark-theme')).toBe('dark')
     expect(localStorage.getItem('unrelated-user-key')).toBe('keep')
     expect(runDesktopPersistenceMigrations().migratedKeys).toEqual([])

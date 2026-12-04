@@ -79,7 +79,13 @@ console.log(`[build-sidecars] Built desktop sidecar for ${targetTriple} (${bunTa
 // identity, dropping the user's Accessibility + Screen Recording grants.
 const cuHelperArch = resolveCuHelperArch(targetTriple)
 if (process.platform === 'darwin' && cuHelperArch) {
-  await buildCuHelper(cuHelperArch)
+  // 增强修改版：无签名发布时由 CI/本地先放入上游官方已签名的
+  // cc-haha-computer-use.app，跳过需要稳定证书的 Swift 重建。
+  if (process.env.CC_HAHA_SKIP_CU_HELPER_BUILD === '1') {
+    console.log('[build-sidecars] 跳过 cu-helper 重建（CC_HAHA_SKIP_CU_HELPER_BUILD=1）')
+  } else {
+    await buildCuHelper(cuHelperArch)
+  }
 }
 
 async function stageHostRipgrepForOfflineBuild() {

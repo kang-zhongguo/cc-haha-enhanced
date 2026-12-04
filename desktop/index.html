@@ -146,15 +146,15 @@
           var read = function (key) {
             try { return window.localStorage.getItem(key) } catch (_) { return null }
           }
-          // The two canonical Direction C palettes, split by ground. Keep in
-          // step with LIGHT_THEME_MODES / DARK_THEME_MODES /
-          // LEGACY_THEME_MIGRATIONS in src/types/settings.ts.
-          var LIGHT = ['white']
-          var DARK = ['dark']
+          // Palettes split by ground: the canonical Direction C pair plus the
+          // restored classic warm/ink palettes. Keep in step with
+          // LIGHT_THEME_MODES / DARK_THEME_MODES / LEGACY_THEME_MIGRATIONS in
+          // src/types/settings.ts.
+          var LIGHT = ['white', 'light']
+          var DARK = ['dark', 'dark-warm']
           var LEGACY = {
-            light: 'white',
-            paper: 'white',
-            'warm-classic': 'white',
+            paper: 'light',
+            'warm-classic': 'light',
             celadon: 'white',
             'ink-blue': 'dark',
             'neutral-dark': 'dark'
@@ -171,7 +171,9 @@
           // copies to the same values.
           var BACKGROUND = {
             white: '#FFFFFF',
-            dark: '#181818'
+            light: '#FAF9F5',
+            dark: '#181818',
+            'dark-warm': '#0E0E0E'
           }
           var paintBrowserChrome = function (value) {
             var meta = document.querySelector('meta[name="theme-color"]')
@@ -234,7 +236,7 @@
           // `theme` is function-scoped, so a failure after it was resolved
           // still applies the user's stored choice rather than flashing white.
           document.documentElement.setAttribute('data-theme', theme || 'white')
-          document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
+          document.documentElement.style.colorScheme = isDark(theme) ? 'dark' : 'light'
         }
       })()
     </script>
@@ -248,7 +250,9 @@
          than a fixed white, so that degraded case stays self-consistent. */
       html { background: #FFFFFF; }
       html[data-theme="white"] { background: #FFFFFF; }
+      html[data-theme="light"] { background: #FAF9F5; }
       html[data-theme="dark"] { background: #181818; }
+      html[data-theme="dark-warm"] { background: #0E0E0E; }
       html[data-window-kind="pet"],
       html[data-window-kind="pet"] body,
       html[data-window-kind="pet"] #root,

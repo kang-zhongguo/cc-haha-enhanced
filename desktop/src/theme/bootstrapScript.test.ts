@@ -244,11 +244,14 @@ describe('index.html pre-hydration theme script', () => {
   })
 
   it('forward-migrates legacy persisted themes before hydration', () => {
-    for (const legacyLight of ['light', 'paper', 'warm-classic', 'celadon']) {
+    for (const legacyLight of ['light', 'paper', 'warm-classic']) {
       seedStorage({ theme: legacyLight, follow: '0' })
       stubMatchMedia(true)
-      expect(runBootstrapScript().theme, legacyLight).toBe('white')
+      expect(runBootstrapScript().theme, legacyLight).toBe('light')
     }
+    seedStorage({ theme: 'celadon', follow: '0' })
+    stubMatchMedia(true)
+    expect(runBootstrapScript().theme).toBe('white')
     for (const legacyDark of ['ink-blue', 'neutral-dark']) {
       seedStorage({ theme: legacyDark, follow: '0' })
       stubMatchMedia(false)

@@ -52,7 +52,9 @@ function getCssBetween(startMarker: string, endMarker: string) {
  */
 const themes = [
   ':root,\n[data-theme="white"]',
+  '[data-theme="light"]',
   '[data-theme="dark"]',
+  '[data-theme="dark-warm"]',
 ] as const
 
 describe('desktop theme tokens', () => {
@@ -188,11 +190,16 @@ describe('desktop theme tokens', () => {
   })
 
   it('uses dark terminal and syntax colors for every dark palette', () => {
-    const selector = DARK_THEME_MODES.map((theme) => `[data-theme="${theme}"]`).join(',\n')
-    const block = getThemeBlock(selector)
-    expect(block).toContain('--color-terminal-ansi-red: #F67576;')
-    expect(block).toContain('--color-code-comment: #999999;')
-    expect(block).toContain('--color-diff-syntax-string: #85DF7B;')
+    // Terminal ANSI is shared by a combined selector; syntax lives in each
+    // palette's own override block, so check both sources per dark theme.
+    const sharedSelector = DARK_THEME_MODES.map((theme) => `[data-theme="${theme}"]`).join(',\n')
+    const shared = getThemeBlock(sharedSelector)
+    expect(shared).toContain('--color-terminal-ansi-red: #F67576;')
+    for (const theme of DARK_THEME_MODES) {
+      const block = getThemeBlock(`[data-theme="${theme}"]`)
+      expect(block, theme).toContain('--color-code-comment: #999999;')
+      expect(block, theme).toContain('--color-diff-syntax-string: #85DF7B;')
+    }
   })
 
   it('keeps activity heatmap colors on the app theme accent instead of the old blue ramp', () => {

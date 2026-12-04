@@ -27,7 +27,9 @@ type Rgb = { r: number; g: number; b: number; a: number }
  */
 const THEME_BLOCKS = {
   white: [':root,\n[data-theme="white"]', ':root', '@theme'],
+  light: ['[data-theme="light"]', ':root', '@theme'],
   dark: ['[data-theme="dark"]', ':root', '@theme'],
+  'dark-warm': ['[data-theme="dark-warm"]', '[data-theme="dark"],\n[data-theme="dark-warm"]', ':root', '@theme'],
 } as const
 
 /**
@@ -141,7 +143,7 @@ describe('default theme reading contrast', () => {
     '--color-surface-container-highest',
   ] as const
 
-  for (const theme of ['white', 'dark'] as const) {
+  for (const theme of ['white', 'light', 'dark', 'dark-warm'] as const) {
     const selectors = THEME_BLOCKS[theme]
     const surface = parseColor(resolve('--color-surface', selectors))
 

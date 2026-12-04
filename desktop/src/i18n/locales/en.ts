@@ -2909,6 +2909,8 @@ Row 9, all 8 cells: continuing from straight down, turning left through lower-le
   'settings.general.appearance.celadon': 'Celadon',
   'settings.general.appearance.inkBlue': 'Ink Blue',
   'settings.general.appearance.dark': 'Dark',
+  'settings.general.appearance.classicWarm': 'Warm Classic',
+  'settings.general.appearance.classicDark': 'Classic Dark',
   'settings.general.appearance.neutralDark': 'Neutral Dark',
   'settings.general.appearance.white': 'Light',
   'settings.general.appearance.followSystem': 'Follow the system',

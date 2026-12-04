@@ -1,0 +1,821 @@
+diff --git a/desktop/index.html b/desktop/index.html
+index 7fd36d9..d067eb5 100644
+--- a/desktop/index.html
++++ b/desktop/index.html
+@@ -146,15 +146,15 @@
+           var read = function (key) {
+             try { return window.localStorage.getItem(key) } catch (_) { return null }
+           }
+-          // The two canonical Direction C palettes, split by ground. Keep in
+-          // step with LIGHT_THEME_MODES / DARK_THEME_MODES /
+-          // LEGACY_THEME_MIGRATIONS in src/types/settings.ts.
+-          var LIGHT = ['white']
+-          var DARK = ['dark']
++          // Palettes split by ground: the canonical Direction C pair plus the
++          // restored classic warm/ink palettes. Keep in step with
++          // LIGHT_THEME_MODES / DARK_THEME_MODES / LEGACY_THEME_MIGRATIONS in
++          // src/types/settings.ts.
++          var LIGHT = ['white', 'light']
++          var DARK = ['dark', 'dark-warm']
+           var LEGACY = {
+-            light: 'white',
+-            paper: 'white',
+-            'warm-classic': 'white',
++            paper: 'light',
++            'warm-classic': 'light',
+             celadon: 'white',
+             'ink-blue': 'dark',
+             'neutral-dark': 'dark'
+@@ -171,7 +171,9 @@
+           // copies to the same values.
+           var BACKGROUND = {
+             white: '#FFFFFF',
+-            dark: '#181818'
++            light: '#FAF9F5',
++            dark: '#181818',
++            'dark-warm': '#0E0E0E'
+           }
+           var paintBrowserChrome = function (value) {
+             var meta = document.querySelector('meta[name="theme-color"]')
+@@ -234,7 +236,7 @@
+           // `theme` is function-scoped, so a failure after it was resolved
+           // still applies the user's stored choice rather than flashing white.
+           document.documentElement.setAttribute('data-theme', theme || 'white')
+-          document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
++          document.documentElement.style.colorScheme = isDark(theme) ? 'dark' : 'light'
+         }
+       })()
+     </script>
+@@ -248,7 +250,9 @@
+          than a fixed white, so that degraded case stays self-consistent. */
+       html { background: #FFFFFF; }
+       html[data-theme="white"] { background: #FFFFFF; }
++      html[data-theme="light"] { background: #FAF9F5; }
+       html[data-theme="dark"] { background: #181818; }
++      html[data-theme="dark-warm"] { background: #0E0E0E; }
+       html[data-window-kind="pet"],
+       html[data-window-kind="pet"] body,
+       html[data-window-kind="pet"] #root,
+diff --git a/desktop/src/dev/ComponentGallery.tsx b/desktop/src/dev/ComponentGallery.tsx
+index 222db8a..03925fa 100644
+--- a/desktop/src/dev/ComponentGallery.tsx
++++ b/desktop/src/dev/ComponentGallery.tsx
+@@ -36,7 +36,7 @@ import { ZoomControls, type ZoomControlsLabels } from '@/components/ui/ZoomContr
+ import { BrandSeal } from '@/components/composite/BrandSeal'
+ import { ZOOM_MAX, ZOOM_MIN, stepZoom, zoomPercent } from '@/lib/zoomPan'
+ import { useTeamStore } from '@/stores/teamStore'
+-import { THEME_MODES } from '@/types/settings'
++import { isDarkTheme, THEME_MODES } from '@/types/settings'
+ import type {
+   AgentColor,
+   TeamDetail,
+@@ -458,7 +458,7 @@ export function ComponentGallery() {
+ 
+   useEffect(() => {
+     document.documentElement.setAttribute('data-theme', theme)
+-    document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
++    document.documentElement.style.colorScheme = isDarkTheme(theme) ? 'dark' : 'light'
+   }, [theme])
+ 
+   useEffect(() => {
+diff --git a/desktop/src/features/tokenUsage/ShareImageDialog.test.tsx b/desktop/src/features/tokenUsage/ShareImageDialog.test.tsx
+index c112128..9d922db 100644
+--- a/desktop/src/features/tokenUsage/ShareImageDialog.test.tsx
++++ b/desktop/src/features/tokenUsage/ShareImageDialog.test.tsx
+@@ -128,13 +128,13 @@ describe('ShareImageDialog', () => {
+     expect(themeUsed.series).toHaveLength(5)
+   })
+ 
+-  it('offers both canonical themes, led by "follow the current one"', async () => {
++  it('offers every canonical theme, led by "follow the current one"', async () => {
+     renderDialog()
+     await settle()
+ 
+     const select = screen.getByLabelText('Image theme') as HTMLSelectElement
+     expect(Array.from(select.options).map((option) => option.value)).toEqual([
+-      'current', 'white', 'dark',
++      'current', 'white', 'light', 'dark', 'dark-warm',
+     ])
+     expect(screen.getByRole('option', { name: 'Dark' })).toHaveValue('dark')
+     expect(select.value).toBe('current')
+diff --git a/desktop/src/features/tokenUsage/ShareImageDialog.tsx b/desktop/src/features/tokenUsage/ShareImageDialog.tsx
+index acb381e..951b0ba 100644
+--- a/desktop/src/features/tokenUsage/ShareImageDialog.tsx
++++ b/desktop/src/features/tokenUsage/ShareImageDialog.tsx
+@@ -18,7 +18,9 @@ import type { DailyModelSeries, RankedModel } from './usageModel'
+ 
+ const THEME_LABEL_KEYS: Record<ThemeMode, TranslationKey> = {
+   white: 'settings.general.appearance.white',
++  light: 'settings.general.appearance.classicWarm',
+   dark: 'settings.general.appearance.dark',
++  'dark-warm': 'settings.general.appearance.classicDark',
+ }
+ 
+ type Props = {
+diff --git a/desktop/src/i18n/locales/en.ts b/desktop/src/i18n/locales/en.ts
+index eca9367..992ab3a 100644
+--- a/desktop/src/i18n/locales/en.ts
++++ b/desktop/src/i18n/locales/en.ts
+@@ -2909,6 +2909,8 @@ Row 9, all 8 cells: continuing from straight down, turning left through lower-le
+   'settings.general.appearance.celadon': 'Celadon',
+   'settings.general.appearance.inkBlue': 'Ink Blue',
+   'settings.general.appearance.dark': 'Dark',
++  'settings.general.appearance.classicWarm': 'Warm Classic',
++  'settings.general.appearance.classicDark': 'Classic Dark',
+   'settings.general.appearance.neutralDark': 'Neutral Dark',
+   'settings.general.appearance.white': 'Light',
+   'settings.general.appearance.followSystem': 'Follow the system',
+diff --git a/desktop/src/i18n/locales/jp.ts b/desktop/src/i18n/locales/jp.ts
+index ce9dc7b..268d179 100644
+--- a/desktop/src/i18n/locales/jp.ts
++++ b/desktop/src/i18n/locales/jp.ts
+@@ -2910,6 +2910,8 @@ export const jp: Record<TranslationKey, string> = {
+   'settings.general.appearance.celadon': '青磁',
+   'settings.general.appearance.inkBlue': '墨夜ブルー',
+   'settings.general.appearance.dark': 'ダーク',
++  'settings.general.appearance.classicWarm': 'クラシックウォーム',
++  'settings.general.appearance.classicDark': 'クラシックダーク',
+   'settings.general.appearance.neutralDark': 'ダークグレー',
+   'settings.general.appearance.white': 'ライト',
+   'settings.general.appearance.followSystem': 'システムに合わせる',
+diff --git a/desktop/src/i18n/locales/kr.ts b/desktop/src/i18n/locales/kr.ts
+index 479b1f5..3c0b9ff 100644
+--- a/desktop/src/i18n/locales/kr.ts
++++ b/desktop/src/i18n/locales/kr.ts
+@@ -2912,6 +2912,8 @@ export const kr: Record<TranslationKey, string> = {
+   'settings.general.appearance.celadon': '청자',
+   'settings.general.appearance.inkBlue': '먹빛 블루',
+   'settings.general.appearance.dark': '다크',
++  'settings.general.appearance.classicWarm': '클래식 웜',
++  'settings.general.appearance.classicDark': '클래식 다크',
+   'settings.general.appearance.neutralDark': '다크 그레이',
+   'settings.general.appearance.white': '라이트',
+   'settings.general.appearance.followSystem': '시스템 설정 따르기',
+diff --git a/desktop/src/i18n/locales/zh-TW.ts b/desktop/src/i18n/locales/zh-TW.ts
+index 90d869b..fc0abf8 100644
+--- a/desktop/src/i18n/locales/zh-TW.ts
++++ b/desktop/src/i18n/locales/zh-TW.ts
+@@ -2909,6 +2909,8 @@ export const zh: Record<TranslationKey, string> = {
+   'settings.general.appearance.celadon': '青瓷',
+   'settings.general.appearance.inkBlue': '墨夜藍',
+   'settings.general.appearance.dark': '深色',
++  'settings.general.appearance.classicWarm': '經典暖色',
++  'settings.general.appearance.classicDark': '經典暗色',
+   'settings.general.appearance.neutralDark': '深灰',
+   'settings.general.appearance.white': '淺色',
+   'settings.general.appearance.followSystem': '跟隨系統',
+diff --git a/desktop/src/i18n/locales/zh.ts b/desktop/src/i18n/locales/zh.ts
+index c6b976e..9d27807 100644
+--- a/desktop/src/i18n/locales/zh.ts
++++ b/desktop/src/i18n/locales/zh.ts
+@@ -2907,6 +2907,8 @@ export const zh: Record<TranslationKey, string> = {
+   'settings.general.appearance.celadon': '青瓷',
+   'settings.general.appearance.inkBlue': '墨夜蓝',
+   'settings.general.appearance.dark': '深色',
++  'settings.general.appearance.classicWarm': '经典暖色',
++  'settings.general.appearance.classicDark': '经典暗色',
+   'settings.general.appearance.neutralDark': '深灰',
+   'settings.general.appearance.white': '浅色',
+   'settings.general.appearance.followSystem': '跟随系统',
+diff --git a/desktop/src/lib/persistenceMigrations.test.ts b/desktop/src/lib/persistenceMigrations.test.ts
+index 6ba6758..6157af4 100644
+--- a/desktop/src/lib/persistenceMigrations.test.ts
++++ b/desktop/src/lib/persistenceMigrations.test.ts
+@@ -250,14 +250,14 @@ describe('desktop persistence migrations', () => {
+     expect(window.localStorage.getItem('cc-haha-theme')).toBe('white')
+   })
+ 
+-  test('forward-migrates all legacy light themes to white instead of resetting them', () => {
+-    for (const legacyLight of ['light', 'paper', 'warm-classic', 'celadon']) {
++  test('forward-migrates all legacy light themes onto their closest ground instead of resetting them', () => {
++    for (const [legacyLight, expected] of [['paper', 'light'], ['warm-classic', 'light'], ['celadon', 'white']] as const) {
+       window.localStorage.setItem('cc-haha-theme', legacyLight)
+ 
+       const report = runDesktopPersistenceMigrations()
+ 
+       expect(report.migratedKeys, legacyLight).toContain('cc-haha-theme')
+-      expect(window.localStorage.getItem('cc-haha-theme'), legacyLight).toBe('white')
++      expect(window.localStorage.getItem('cc-haha-theme'), legacyLight).toBe(expected)
+     }
+   })
+ 
+@@ -273,19 +273,19 @@ describe('desktop persistence migrations', () => {
+   })
+ 
+   test('applies legacy theme migrations to the light and dark halves of follow-the-system', () => {
+-    window.localStorage.setItem('cc-haha-light-theme', 'light')
++    window.localStorage.setItem('cc-haha-light-theme', 'paper')
+     window.localStorage.setItem('cc-haha-dark-theme', 'ink-blue')
+ 
+     const report = runDesktopPersistenceMigrations()
+ 
+     expect(report.migratedKeys).toContain('cc-haha-light-theme')
+     expect(report.migratedKeys).toContain('cc-haha-dark-theme')
+-    expect(window.localStorage.getItem('cc-haha-light-theme')).toBe('white')
++    expect(window.localStorage.getItem('cc-haha-light-theme')).toBe('light')
+     expect(window.localStorage.getItem('cc-haha-dark-theme')).toBe('dark')
+   })
+ 
+-  test('preserves both canonical Direction C palettes', () => {
+-    for (const theme of ['white', 'dark']) {
++  test('preserves every canonical palette', () => {
++    for (const theme of ['white', 'light', 'dark', 'dark-warm']) {
+       window.localStorage.setItem('cc-haha-theme', theme)
+ 
+       const report = runDesktopPersistenceMigrations()
+@@ -299,14 +299,14 @@ describe('desktop persistence migrations', () => {
+     if (schema !== undefined) localStorage.setItem(DESKTOP_PERSISTENCE_VERSION_KEY, schema)
+     localStorage.setItem('cc-haha-theme', 'neutral-dark')
+     localStorage.setItem('cc-haha-follow-system-theme', '1')
+-    localStorage.setItem('cc-haha-light-theme', 'light')
++    localStorage.setItem('cc-haha-light-theme', 'paper')
+     localStorage.setItem('cc-haha-dark-theme', 'neutral-dark')
+     localStorage.setItem('unrelated-user-key', 'keep')
+     runDesktopPersistenceMigrations()
+ 
+     expect(localStorage.getItem('cc-haha-theme')).toBe('dark')
+     expect(localStorage.getItem('cc-haha-follow-system-theme')).toBe('1')
+-    expect(localStorage.getItem('cc-haha-light-theme')).toBe('white')
++    expect(localStorage.getItem('cc-haha-light-theme')).toBe('light')
+     expect(localStorage.getItem('cc-haha-dark-theme')).toBe('dark')
+     expect(localStorage.getItem('unrelated-user-key')).toBe('keep')
+     expect(runDesktopPersistenceMigrations().migratedKeys).toEqual([])
+diff --git a/desktop/src/pages/settings/GeneralSettings.tsx b/desktop/src/pages/settings/GeneralSettings.tsx
+index 1e41822..f03c7ce 100644
+--- a/desktop/src/pages/settings/GeneralSettings.tsx
++++ b/desktop/src/pages/settings/GeneralSettings.tsx
+@@ -364,7 +364,9 @@ export function GeneralSettings() {
+ 
+   const THEMES: Array<{ value: ThemeMode; label: string }> = [
+     { value: 'white', label: t('settings.general.appearance.white') },
++    { value: 'light', label: t('settings.general.appearance.classicWarm') },
+     { value: 'dark', label: t('settings.general.appearance.dark') },
++    { value: 'dark-warm', label: t('settings.general.appearance.classicDark') },
+   ]
+   // Split by ground, in the order THEMES already lists them, so the two rows
+   // shown while following the system stay consistent with the flat picker.
+diff --git a/desktop/src/stores/uiStore.test.ts b/desktop/src/stores/uiStore.test.ts
+index caa98b0..44e90e3 100644
+--- a/desktop/src/stores/uiStore.test.ts
++++ b/desktop/src/stores/uiStore.test.ts
+@@ -78,7 +78,7 @@ describe('uiStore theme handling', () => {
+   it('cycles between light and dark palettes and wraps back to light', async () => {
+     const { useUIStore } = await import('./uiStore')
+ 
+-    const cycle = ['dark', 'white']
++    const cycle = ['light', 'dark', 'dark-warm', 'white']
+     for (const expected of cycle) {
+       useUIStore.getState().toggleTheme()
+       expect(useUIStore.getState().theme).toBe(expected)
+@@ -358,12 +358,12 @@ describe('uiStore following the system appearance', () => {
+     initializeTheme()
+     expect(useUIStore.getState().followSystemTheme).toBe(true)
+ 
+-    // white -> dark, the next palette in the rotation.
++    // white -> light, the next palette in the rotation.
+     useUIStore.getState().toggleTheme()
+ 
+     expect(useUIStore.getState().followSystemTheme).toBe(false)
+     media.emit(false)
+-    expect(useUIStore.getState().theme).toBe('dark')
++    expect(useUIStore.getState().theme).toBe('light')
+     teardownTheme()
+   })
+ 
+diff --git a/desktop/src/theme/bootstrapScript.test.ts b/desktop/src/theme/bootstrapScript.test.ts
+index b9f9bbb..2d5c142 100644
+--- a/desktop/src/theme/bootstrapScript.test.ts
++++ b/desktop/src/theme/bootstrapScript.test.ts
+@@ -244,11 +244,14 @@ describe('index.html pre-hydration theme script', () => {
+   })
+ 
+   it('forward-migrates legacy persisted themes before hydration', () => {
+-    for (const legacyLight of ['light', 'paper', 'warm-classic', 'celadon']) {
++    for (const legacyLight of ['light', 'paper', 'warm-classic']) {
+       seedStorage({ theme: legacyLight, follow: '0' })
+       stubMatchMedia(true)
+-      expect(runBootstrapScript().theme, legacyLight).toBe('white')
++      expect(runBootstrapScript().theme, legacyLight).toBe('light')
+     }
++    seedStorage({ theme: 'celadon', follow: '0' })
++    stubMatchMedia(true)
++    expect(runBootstrapScript().theme).toBe('white')
+     for (const legacyDark of ['ink-blue', 'neutral-dark']) {
+       seedStorage({ theme: legacyDark, follow: '0' })
+       stubMatchMedia(false)
+diff --git a/desktop/src/theme/contrast.test.ts b/desktop/src/theme/contrast.test.ts
+index 9ac6874..c7d2335 100644
+--- a/desktop/src/theme/contrast.test.ts
++++ b/desktop/src/theme/contrast.test.ts
+@@ -27,7 +27,9 @@ type Rgb = { r: number; g: number; b: number; a: number }
+  */
+ const THEME_BLOCKS = {
+   white: [':root,\n[data-theme="white"]', ':root', '@theme'],
++  light: ['[data-theme="light"]', ':root', '@theme'],
+   dark: ['[data-theme="dark"]', ':root', '@theme'],
++  'dark-warm': ['[data-theme="dark-warm"]', '[data-theme="dark"],\n[data-theme="dark-warm"]', ':root', '@theme'],
+ } as const
+ 
+ /**
+@@ -141,7 +143,7 @@ describe('default theme reading contrast', () => {
+     '--color-surface-container-highest',
+   ] as const
+ 
+-  for (const theme of ['white', 'dark'] as const) {
++  for (const theme of ['white', 'light', 'dark', 'dark-warm'] as const) {
+     const selectors = THEME_BLOCKS[theme]
+     const surface = parseColor(resolve('--color-surface', selectors))
+ 
+diff --git a/desktop/src/theme/globals.css b/desktop/src/theme/globals.css
+index d7fac48..51b278e 100644
+--- a/desktop/src/theme/globals.css
++++ b/desktop/src/theme/globals.css
+@@ -12,7 +12,7 @@
+ 
+    Every dark ground is listed. Binding only the theme literally named `dark`
+    would silently render the light branch on the other dark palettes. */
+-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
++@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="dark-warm"], [data-theme="dark-warm"] *));
+ 
+ /* ─── Self-hosted fonts (no Google CDN dependency) ────────────── */
+ 
+@@ -262,7 +262,8 @@
+ 
+ /* On dark grounds a light thumb on a light track disappears; the brand
+    rim keeps it legible. */
+-[data-theme="dark"] .settings-zoom-control {
++[data-theme="dark"] .settings-zoom-control,
++[data-theme="dark-warm"] .settings-zoom-control {
+   --settings-zoom-track-empty: var(--color-surface-container-highest);
+   --settings-zoom-thumb-bg: var(--color-surface-bright);
+   --settings-zoom-thumb-border: var(--color-brand);
+@@ -607,7 +608,8 @@
+   --color-terminal-ansi-bright-white: #FFFFFF;
+ }
+ 
+-[data-theme="dark"] {
++[data-theme="dark"],
++[data-theme="dark-warm"] {
+   --color-terminal-ansi-black: #181818;
+   --color-terminal-ansi-red: #F67576;
+   --color-terminal-ansi-green: #85DF7B;
+@@ -847,6 +849,184 @@
+   --cc-scrim-rgb: 13, 13, 13;
+ }
+ 
++/* Light — Classic Warm Paper (restored from v0.3.2)
++   Warm cream ground with the original rust/terracotta accent. Values are
++   lifted from the pre-0.8 `[data-theme="light"]` palette and re-expressed as
++   `--cc-*` source tokens so the shared semantic layer paints them. */
++[data-theme="light"] {
++  color-scheme: light;
++
++  --cc-bg: #FAF9F5;
++  --cc-paper: #FAF9F5;
++  --cc-s0: #F4F4F0;
++  --cc-s1: #E9E8E4;
++  --cc-s2: #EFEEEA;
++  --cc-user-msg: #EFEEEA;
++  --cc-bd: #E3E2DF;
++  --cc-bd2: #DAC1BA;
++  /* Control boundary — clears WCAG 1.4.11's 3:1 on the card lining. */
++  --cc-bd-strong: #87736D;
++  /* Tab strip. */
++  --cc-tab-edge: #CDB6AE;
++  --cc-tab-sep: #E0D2CB;
++  --cc-t1: #1B1C1A;
++  --cc-t2: #54433E;
++  --cc-t3: #6F5D56;
++
++  /* Rust / terracotta interactive accent */
++  --cc-ac: #8F482F;
++  --cc-ac2: #AD5F45;
++  --cc-ac-soft: #FFDBD0;
++  --cc-ac-soft-hover: #FFC9BA;
++  --cc-ac-border: #FFB59D;
++  --cc-ac-ink: #8F3217;
++  --cc-on-ac: #FFFFFF;
++
++  --cc-ok: #16A34A;
++  --cc-ok-soft: #E8F5E2;
++  --cc-ok-ink: #1A7F37;
++  --cc-wn: #CA8A04;
++  --cc-wn-soft: #FFF3D6;
++  --cc-wn-ink: #8A5A02;
++  --cc-er: #BA1A1A;
++  --cc-er-soft: #FFDAD6;
++  --cc-er-soft-hover: #FFC9C3;
++  --cc-er-ink: #93000A;
++  --cc-info: #2D628F;
++  --cc-info-soft: #E4F1FF;
++  --cc-info-ink: #1D4C73;
++
++  --cc-teal: #3B7068;
++  --cc-teal-soft: #EEF5F3;
++  --cc-teal-border: #BCCDC8;
++  --cc-teal-icon: #E7F1EE;
++
++  --cc-diff-add: #E8F5E2;
++  --cc-diff-add-gutter: #D4EDCA;
++  --cc-diff-add-word: #B8E4A8;
++  --cc-diff-del: #FDECEA;
++  --cc-diff-del-gutter: #F9D4D0;
++  --cc-diff-del-word: #F5B8B4;
++  --cc-diff-mark: #FFF5D6;
++  --cc-diff-mark-gutter: #FFECB3;
++  --cc-code: #FDFCF9;
++
++  --cc-heat-0: #EFEEEA;
++  --cc-heat-1: #FBE9E2;
++  --cc-heat-2: #FFDBD0;
++  --cc-heat-3: #FFB59D;
++  --cc-heat-4: #8F482F;
++
++  --cc-series-1: #058D85;
++  --cc-series-2: #86412C;
++  --cc-series-3: #5066A3;
++  --cc-series-4: #99732B;
++  --cc-series-5: #A6A6A6;
++
++  --cc-shadow-card: 0 0 0 0.5px rgba(27, 28, 26, 0.06), 0 1px 2px rgba(27, 28, 26, 0.04), 0 4px 12px -4px rgba(65, 54, 48, 0.08);
++  --cc-shadow-composer: 0 0 0 1px rgba(27, 28, 26, 0.05), 0 2px 8px rgba(65, 54, 48, 0.06), 0 8px 20px -10px rgba(65, 54, 48, 0.10);
++  --cc-shadow-overlay: 0 0 0 0.5px rgba(27, 28, 26, 0.08), 0 2px 6px rgba(27, 28, 26, 0.05), 0 10px 24px -8px rgba(65, 54, 48, 0.14);
++
++  --cc-bg-rgb: 250, 249, 245;
++  --cc-paper-rgb: 250, 249, 245;
++  --cc-s1-rgb: 233, 232, 228;
++  --cc-t1-rgb: 27, 28, 26;
++  --cc-t2-rgb: 84, 67, 62;
++  --cc-bd2-rgb: 218, 193, 186;
++  --cc-ac-rgb: 143, 72, 47;
++  --cc-er-rgb: 186, 26, 26;
++  --cc-scrim-rgb: 27, 28, 26;
++}
++
++/* Dark — Classic Ink Amber (restored from v0.4.3)
++   Near-black ink ground with the original warm amber/orange accent. Values
++   are lifted from the pre-0.8 `[data-theme="dark"]` palette and re-expressed
++   as `--cc-*` source tokens. */
++[data-theme="dark-warm"] {
++  color-scheme: dark;
++
++  --cc-bg: #0E0E0E;
++  --cc-paper: #0E0E0E;
++  --cc-s0: #171615;
++  --cc-s1: #2A2929;
++  --cc-s2: #201F1F;
++  --cc-user-msg: #201F1F;
++  --cc-bd: #2A201C;
++  --cc-bd2: #5A4138;
++  /* Control boundary — clears WCAG 1.4.11's 3:1 on the card lining. */
++  --cc-bd-strong: #8D7F7A;
++  /* Tab strip. */
++  --cc-tab-edge: #3A2C26;
++  --cc-tab-sep: #332822;
++  --cc-t1: #E5E2E1;
++  --cc-t2: #CBBDB7;
++  --cc-t3: #9A8D88;
++
++  /* Warm amber interactive accent */
++  --cc-ac: #FFB59F;
++  --cc-ac2: #FF6E40;
++  --cc-ac-soft: #33201A;
++  --cc-ac-soft-hover: #452A21;
++  --cc-ac-border: #7A4A38;
++  --cc-ac-ink: #FFD4C8;
++  --cc-on-ac: #2C120B;
++
++  --cc-ok: #7EDB8B;
++  --cc-ok-soft: #1B2A1D;
++  --cc-ok-ink: #8EEA9A;
++  --cc-wn: #F7C46C;
++  --cc-wn-soft: #2C2717;
++  --cc-wn-ink: #FFD68F;
++  --cc-er: #FFB4AB;
++  --cc-er-soft: #331A18;
++  --cc-er-soft-hover: #452220;
++  --cc-er-ink: #FFDAD6;
++  --cc-info: #74E0F7;
++  --cc-info-soft: #11262A;
++  --cc-info-ink: #A0ECFA;
++
++  --cc-teal: #7DD3C7;
++  --cc-teal-soft: #1D2423;
++  --cc-teal-border: #334743;
++  --cc-teal-icon: #22302E;
++
++  --cc-diff-add: #16271D;
++  --cc-diff-add-gutter: #1C3325;
++  --cc-diff-add-word: #23422F;
++  --cc-diff-del: #2D1919;
++  --cc-diff-del-gutter: #3B2020;
++  --cc-diff-del-word: #4C2828;
++  --cc-diff-mark: #2A2316;
++  --cc-diff-mark-gutter: #362D1C;
++  --cc-code: #0E0E0E;
++
++  --cc-heat-0: #242322;
++  --cc-heat-1: #3A2823;
++  --cc-heat-2: #674032;
++  --cc-heat-3: #A76549;
++  --cc-heat-4: #FFB59F;
++
++  --cc-series-1: #35A69D;
++  --cc-series-2: #AD644E;
++  --cc-series-3: #6177B6;
++  --cc-series-4: #99732B;
++  --cc-series-5: #ADADAD;
++
++  --cc-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.26), 0 4px 12px -4px rgba(0, 0, 0, 0.32);
++  --cc-shadow-composer: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 2px 8px rgba(0, 0, 0, 0.28), 0 10px 24px -10px rgba(0, 0, 0, 0.40);
++  --cc-shadow-overlay: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 2px 8px rgba(0, 0, 0, 0.30), 0 12px 28px -8px rgba(0, 0, 0, 0.46);
++
++  --cc-bg-rgb: 14, 14, 14;
++  --cc-paper-rgb: 14, 14, 14;
++  --cc-s1-rgb: 42, 41, 41;
++  --cc-t1-rgb: 229, 226, 225;
++  --cc-t2-rgb: 203, 189, 183;
++  --cc-bd2-rgb: 90, 65, 56;
++  --cc-ac-rgb: 255, 181, 159;
++  --cc-er-rgb: 255, 180, 171;
++  --cc-scrim-rgb: 6, 6, 6;
++}
++
+ /* Dark — Codex Pure Neutral */
+ [data-theme="dark"] {
+   color-scheme: dark;
+@@ -1455,6 +1635,97 @@
+   --color-activity-tooltip-border: rgba(var(--cc-bg-rgb), 0.28);
+ }
+ 
++/* Classic dark theme: same syntax ramp & elevation. */
++[data-theme="dark-warm"] {
++  --color-file-typescript-container: #203B55;
++  --color-on-file-typescript-container: #92CAF7;
++  --color-file-javascript-container: #BFA453;
++  --color-on-file-javascript-container: #221C0C;
++
++  --color-code-comment: #999999;
++  --color-code-string: #85DF7B;
++  --color-code-keyword: #F67576;
++  --color-code-function: #B06DFF;
++  --color-code-number: #6DCBF4;
++  --color-code-property: #FA994C;
++  --color-code-type: #B06DFF;
++  --color-code-parameter: var(--cc-t1);
++  --color-code-punctuation: #999999;
++
++  --color-diff-syntax-comment: #999999;
++  --color-diff-syntax-string: #85DF7B;
++  --color-diff-syntax-number: #6DCBF4;
++  --color-diff-syntax-regexp: #6DCBF4;
++  --color-diff-syntax-keyword: #F67576;
++  --color-diff-syntax-variable: #FA994C;
++  --color-diff-syntax-parameter: #999999;
++  --color-diff-syntax-property: #FA994C;
++  --color-diff-syntax-function: #B06DFF;
++  --color-diff-syntax-type: #B06DFF;
++  --color-diff-syntax-punctuation: #999999;
++
++  --color-selection-fg: var(--cc-t1);
++  /* Dark mode runs the background at the bottom of the ramp, so a lifted
++     surface climbs to `--cc-s1` (#282828), not `--cc-bg` (#181818). */
++  --color-surface-dialog: var(--cc-s1);
++  /* Lit neutral thumb on dark tracks so unchecked switches stay legible. */
++  --color-switch-thumb: var(--cc-t1);
++  --color-btn-soft-bg: var(--cc-bd);
++  --color-btn-soft-hover: var(--cc-bd2);
++  --glass-blur: 18px;
++  --glass-saturation: 1.1;
++  --color-surface-glass: rgba(33, 33, 33, 0.98);
++  --color-surface-dialog-glass: rgba(40, 40, 40, 0.96);
++  --color-surface-composer-glass: rgba(38, 38, 38, 0.98);
++  --color-sidebar-glass: rgba(19, 19, 19, 0.92);
++  --color-surface-glass-border: rgba(255, 255, 255, 0.09);
++  --glass-top-rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
++  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
++  --glass-edge: rgba(255, 255, 255, 0.10);
++  --shadow-dialog-glass: 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.28), 0 18px 40px -14px rgba(0, 0, 0, 0.48);
++  --shadow-dropdown-glass: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 2px 8px rgba(0, 0, 0, 0.28), 0 12px 28px -8px rgba(0, 0, 0, 0.44);
++  --bevel-surface-rest: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.16);
++  --bevel-surface-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.28);
++  --bevel-cta-rest: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.26);
++  --bevel-cta-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.26);
++  --v6c-wall: #131313;
++  --v6c-wall-base: #131313;
++  --v6c-seal-wash: rgba(255, 255, 255, 0.04);
++  --v6c-switch-track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
++  --v6c-switch-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
++  --v6c-switch-checked-fill: var(--cc-ac);
++  --v6c-canvas-top-light: linear-gradient(180deg, rgba(var(--cc-paper-rgb), 0) 0%, rgba(var(--cc-paper-rgb), 0) 96px);
++  --v6c-raised-fill: #282828;
++  --v6c-raised-fill-hover: #303030;
++  --v6c-field-fill: #1F1F1F;
++  --v6c-field-ring: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
++  --v6c-track-fill: #141414;
++  --v6c-row-highlight: #333333;
++  --v6c-row-highlight-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10);
++  /* Codex monochrome primary submit key on dark ground: crisp white button + dark icon. */
++  --v6c-send-fill: #FFFFFF;
++  --v6c-send-fill-hover: #E8E8E8;
++  --v6c-send-fill-pressed: #D4D4D4;
++  --v6c-send-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.24);
++  --v6c-send-shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(255, 255, 255, 0.10);
++  --v6c-send-fg: #141414;
++  --v6c-ring-running: inset 0 0 0 1.5px rgba(102, 181, 255, 0.36);
++  --v6c-ring-waiting: inset 0 0 0 1.5px rgba(255, 133, 73, 0.38);
++  --v6c-ring-success: inset 0 0 0 1.5px rgba(64, 201, 119, 0.34);
++  --v6c-ring-error: inset 0 0 0 1.5px rgba(250, 66, 62, 0.42);
++  --app-scrollbar-thumb: rgba(255, 255, 255, 0.16);
++  --app-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
++  --composer-seam-shade: rgba(0, 0, 0, 0.22);
++  --composer-seam-wash: rgba(255, 255, 255, 0.012);
++  --color-modal-scrim: rgba(var(--cc-scrim-rgb), 0.64);
++  --color-overlay-scrim: rgba(var(--cc-scrim-rgb), 0.52);
++  --shadow-button-primary: 0 0 0 0.5px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.26);
++  --shadow-segment: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.24);
++  --shadow-raised: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.26);
++  --shadow-focus-ring: 0 0 0 2px rgba(var(--cc-ac-rgb), 0.34);
++  --color-activity-tooltip-border: rgba(var(--cc-bg-rgb), 0.28);
++}
++
+ /* ─── Base styles ──────────────────────────────────────────────── */
+ * {
+   box-sizing: border-box;
+@@ -3582,6 +3853,13 @@ html[data-theme='dark'] .pet-activity-card {
+     inset 0 1px 0 rgba(255, 255, 255, 0.08),
+     0 12px 30px rgba(0, 0, 0, 0.24);
+ }
++html[data-theme='dark-warm'] .pet-activity-card {
++  border-color: rgba(255, 255, 255, 0.12);
++  background: rgba(24, 24, 24, 0.84);
++  box-shadow:
++    inset 0 1px 0 rgba(255, 255, 255, 0.08),
++    0 12px 30px rgba(0, 0, 0, 0.24);
++}
+ 
+ .pet-session-list {
+   display: flex;
+@@ -3619,6 +3897,9 @@ html[data-theme='dark'] .pet-activity-card {
+ html[data-theme='dark'] .pet-session-list > [role='listitem'] + [role='listitem'] {
+   border-top-color: rgba(255, 255, 255, 0.07);
+ }
++html[data-theme='dark-warm'] .pet-session-list > [role='listitem'] + [role='listitem'] {
++  border-top-color: rgba(255, 255, 255, 0.07);
++}
+ 
+ .pet-session-row {
+   display: flex;
+@@ -3683,6 +3964,9 @@ html[data-theme='dark'] .pet-session-list > [role='listitem'] + [role='listitem'
+ html[data-theme='dark'] .pet-session-row:hover {
+   background: rgba(255, 255, 255, 0.08);
+ }
++html[data-theme='dark-warm'] .pet-session-row:hover {
++  background: rgba(255, 255, 255, 0.08);
++}
+ 
+ .pet-session-copy {
+   display: flex;
+@@ -3757,11 +4041,20 @@ html[data-theme='dark'] .pet-panel-toggle {
+   background: rgba(36, 36, 36, 0.86);
+   color: rgba(235, 235, 235, 0.62);
+ }
++html[data-theme='dark-warm'] .pet-panel-toggle {
++  border-color: rgba(255, 255, 255, 0.18);
++  background: rgba(36, 36, 36, 0.86);
++  color: rgba(235, 235, 235, 0.62);
++}
+ 
+ html[data-theme='dark'] .pet-panel-toggle:hover {
+   background: rgba(255, 255, 255, 0.09);
+   color: rgba(255, 255, 255, 1);
+ }
++html[data-theme='dark-warm'] .pet-panel-toggle:hover {
++  background: rgba(255, 255, 255, 0.09);
++  color: rgba(255, 255, 255, 1);
++}
+ 
+ .pet-error-card {
+   display: flex;
+diff --git a/desktop/src/theme/globals.test.ts b/desktop/src/theme/globals.test.ts
+index 9b29f30..03238fa 100644
+--- a/desktop/src/theme/globals.test.ts
++++ b/desktop/src/theme/globals.test.ts
+@@ -52,7 +52,9 @@ function getCssBetween(startMarker: string, endMarker: string) {
+  */
+ const themes = [
+   ':root,\n[data-theme="white"]',
++  '[data-theme="light"]',
+   '[data-theme="dark"]',
++  '[data-theme="dark-warm"]',
+ ] as const
+ 
+ describe('desktop theme tokens', () => {
+@@ -188,11 +190,16 @@ describe('desktop theme tokens', () => {
+   })
+ 
+   it('uses dark terminal and syntax colors for every dark palette', () => {
+-    const selector = DARK_THEME_MODES.map((theme) => `[data-theme="${theme}"]`).join(',\n')
+-    const block = getThemeBlock(selector)
+-    expect(block).toContain('--color-terminal-ansi-red: #F67576;')
+-    expect(block).toContain('--color-code-comment: #999999;')
+-    expect(block).toContain('--color-diff-syntax-string: #85DF7B;')
++    // Terminal ANSI is shared by a combined selector; syntax lives in each
++    // palette's own override block, so check both sources per dark theme.
++    const sharedSelector = DARK_THEME_MODES.map((theme) => `[data-theme="${theme}"]`).join(',\n')
++    const shared = getThemeBlock(sharedSelector)
++    expect(shared).toContain('--color-terminal-ansi-red: #F67576;')
++    for (const theme of DARK_THEME_MODES) {
++      const block = getThemeBlock(`[data-theme="${theme}"]`)
++      expect(block, theme).toContain('--color-code-comment: #999999;')
++      expect(block, theme).toContain('--color-diff-syntax-string: #85DF7B;')
++    }
+   })
+ 
+   it('keeps activity heatmap colors on the app theme accent instead of the old blue ramp', () => {
+diff --git a/desktop/src/theme/systemAppearance.test.ts b/desktop/src/theme/systemAppearance.test.ts
+index 9786506..0a62d58 100644
+--- a/desktop/src/theme/systemAppearance.test.ts
++++ b/desktop/src/theme/systemAppearance.test.ts
+@@ -163,12 +163,15 @@ describe('stored appearance preferences', () => {
+     expect(readStoredFollowSystemTheme(window.localStorage)).toBe(false)
+   })
+ 
+-  it('forward-migrates legacy persisted themes to white or dark', () => {
+-    for (const legacyLight of ['light', 'paper', 'warm-classic', 'celadon']) {
++  it('forward-migrates legacy persisted themes onto their closest ground', () => {
++    for (const legacyLight of ['light', 'paper', 'warm-classic']) {
+       window.localStorage.setItem('cc-haha-theme', legacyLight)
+-      expect(readStoredTheme(window.localStorage), legacyLight).toBe('white')
+-      expect(readStoredLightTheme(window.localStorage), legacyLight).toBe('white')
++      expect(readStoredTheme(window.localStorage), legacyLight).toBe('light')
++      expect(readStoredLightTheme(window.localStorage), legacyLight).toBe('light')
+     }
++    window.localStorage.setItem('cc-haha-theme', 'celadon')
++    expect(readStoredTheme(window.localStorage)).toBe('white')
++    expect(readStoredLightTheme(window.localStorage)).toBe('white')
+ 
+     for (const legacyDark of ['ink-blue', 'neutral-dark']) {
+       window.localStorage.setItem('cc-haha-theme', legacyDark)
+diff --git a/desktop/src/theme/systemAppearance.ts b/desktop/src/theme/systemAppearance.ts
+index 93b4147..aa330c0 100644
+--- a/desktop/src/theme/systemAppearance.ts
++++ b/desktop/src/theme/systemAppearance.ts
+@@ -51,7 +51,9 @@ export const DEFAULT_DARK_THEME: DarkThemeMode = 'dark'
+  */
+ export const THEME_BACKGROUNDS: Record<ThemeMode, string> = {
+   white: '#FFFFFF',
++  light: '#FAF9F5',
+   dark: '#181818',
++  'dark-warm': '#0E0E0E',
+ }
+ 
+ /**
+diff --git a/desktop/src/types/settings.ts b/desktop/src/types/settings.ts
+index 8e48ec2..3fcd128 100644
+--- a/desktop/src/types/settings.ts
++++ b/desktop/src/types/settings.ts
+@@ -5,31 +5,32 @@ export type PermissionMode = 'default' | 'acceptEdits' | 'auto' | 'plan' | 'bypa
+ export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+ export type ReasoningEffortLevel = EffortLevel
+ /**
+- * The two canonical Direction C (Warm Editorial Studio) palettes: pure white
+- * light and matte charcoal dark. Each name matches a `[data-theme]` block in
++ * Four palettes: the two canonical Direction C (Warm Editorial Studio)
++ * palettes (pure white light, matte charcoal dark) plus the classic palettes
++ * restored from v0.3.2/v0.4.3 — warm paper (`light`) and the black-and-amber
++ * night (`dark-warm`). Each name matches a `[data-theme]` block in
+  * theme/globals.css.
+  *
+- * Legacy themes (`light`, `paper`, `warm-classic`, `celadon` -> `white`;
++ * Legacy themes (`paper`, `warm-classic` -> `light`; `celadon` -> `white`;
+  * `ink-blue`, `neutral-dark` -> `dark`) are forward-migrated in
+  * `normalizeThemeMode()`, `theme/systemAppearance.ts`, `index.html`, and
+  * `lib/persistenceMigrations.ts`.
+  */
+-export const THEME_MODES = ['white', 'dark'] as const
++export const THEME_MODES = ['white', 'light', 'dark', 'dark-warm'] as const
+ export type ThemeMode = (typeof THEME_MODES)[number]
+ 
+-/** The dark palette. Drives `color-scheme` and Mermaid. */
+-export const DARK_THEME_MODES = ['dark'] as const
++/** The dark palettes. Drive `color-scheme` and Mermaid. */
++export const DARK_THEME_MODES = ['dark', 'dark-warm'] as const
+ export type DarkThemeMode = (typeof DARK_THEME_MODES)[number]
+ 
+-/** The light palette. */
+-export const LIGHT_THEME_MODES = ['white'] as const
++/** The light palettes. */
++export const LIGHT_THEME_MODES = ['white', 'light'] as const
+ export type LightThemeMode = (typeof LIGHT_THEME_MODES)[number]
+ 
+ /** Forward-migration map for retired theme keys. */
+ export const LEGACY_THEME_MIGRATIONS: Readonly<Record<string, ThemeMode>> = {
+-  light: 'white',
+-  paper: 'white',
+-  'warm-classic': 'white',
++  paper: 'light',
++  'warm-classic': 'light',
+   celadon: 'white',
+   'ink-blue': 'dark',
+   'neutral-dark': 'dark',

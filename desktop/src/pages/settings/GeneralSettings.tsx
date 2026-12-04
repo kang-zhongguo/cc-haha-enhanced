@@ -364,7 +364,9 @@ export function GeneralSettings() {
 
   const THEMES: Array<{ value: ThemeMode; label: string }> = [
     { value: 'white', label: t('settings.general.appearance.white') },
+    { value: 'light', label: t('settings.general.appearance.classicWarm') },
     { value: 'dark', label: t('settings.general.appearance.dark') },
+    { value: 'dark-warm', label: t('settings.general.appearance.classicDark') },
   ]
   // Split by ground, in the order THEMES already lists them, so the two rows
   // shown while following the system stay consistent with the flat picker.
