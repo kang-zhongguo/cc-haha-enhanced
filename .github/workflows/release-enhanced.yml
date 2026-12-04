@@ -25,13 +25,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          - platform: macos-14
             target_triple: aarch64-apple-darwin
             builder_args: --mac dmg zip --arm64
             label: macOS-ARM64
             arch: arm64
             upstream_arch: arm64
-          - platform: macos-latest
+          - platform: macos-15-intel
             target_triple: x86_64-apple-darwin
             builder_args: --mac dmg zip --x64
             label: macOS-x64
@@ -124,19 +124,19 @@ jobs:
         run: bun run prepare:cloudflared
 
       - name: Setup Rust toolchain for native Computer Use
-        if: matrix.platform != 'macos-latest'
+        if: ${{ !startsWith(matrix.platform, 'macos') }}
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target_triple }}
 
       - name: Prefetch native Computer Use crates
-        if: matrix.platform != 'macos-latest'
+        if: ${{ !startsWith(matrix.platform, 'macos') }}
         run: cargo +stable fetch --locked --manifest-path native/agent-desktop/Cargo.toml --target ${{ matrix.target_triple }}
 
       # 无 Apple 证书时无法用稳定身份重建 cu-helper。直接复用上游官方
       # 0.9.3 已签名的 helper（同一版本，字节保持不变），并跳过 Swift 重建。
       - name: Stage upstream signed cu-helper (macOS, unsigned build)
-        if: matrix.platform == 'macos-latest'
+        if: startsWith(matrix.platform, 'macos')
         shell: bash
         run: |
           set -euo pipefail
@@ -155,7 +155,7 @@ jobs:
         env:
           BUN_INSTALL_CACHE_DIR: ${{ runner.temp }}/bun-install-cache
           SIDECAR_TARGET_TRIPLE: ${{ matrix.target_triple }}
-          CC_HAHA_SKIP_CU_HELPER_BUILD: ${{ matrix.platform == 'macos-latest' && '1' || '0' }}
+          CC_HAHA_SKIP_CU_HELPER_BUILD: ${{ startsWith(matrix.platform, 'macos') && '1' || '0' }}
         run: bun run build:sidecars
 
       - name: Build renderer and Electron bundles
@@ -178,7 +178,7 @@ jobs:
         run: node ./node_modules/electron-builder/out/cli/cli.js ${{ matrix.builder_args }} --publish never
 
       - name: Ad-hoc sign macOS app (unsigned distribution)
-        if: matrix.platform == 'macos-latest'
+        if: startsWith(matrix.platform, 'macos')
         working-directory: desktop
         run: |
           set -euo pipefail
