@@ -130,13 +130,13 @@ jobs:
         run: cargo +stable fetch --locked --manifest-path native/agent-desktop/Cargo.toml --target ${{ matrix.target_triple }}
 
       # 无 Apple 证书时无法用稳定身份重建 cu-helper。直接复用上游官方
-      # 0.9.3 已签名的 helper（同一版本，字节保持不变），并跳过 Swift 重建。
+      # 0.9.6 已签名的 helper（同一版本，字节保持不变），并跳过 Swift 重建。
       - name: Stage upstream signed cu-helper (macOS, unsigned build)
         if: startsWith(matrix.platform, 'macos')
         shell: bash
         run: |
           set -euo pipefail
-          url="https://github.com/NanmiCoder/cc-haha/releases/download/v0.9.3/Claude-Code-Haha-0.9.3-macOS-${{ matrix.upstream_arch }}-update.zip"
+          url="https://github.com/NanmiCoder/cc-haha/releases/download/v0.9.6/Claude-Code-Haha-0.9.6-macOS-${{ matrix.upstream_arch }}-update.zip"
           mkdir -p "$RUNNER_TEMP/upstream-mac"
           curl -fL --retry 3 -o "$RUNNER_TEMP/upstream.zip" "$url"
           unzip -q "$RUNNER_TEMP/upstream.zip" -d "$RUNNER_TEMP/upstream-mac"
@@ -216,7 +216,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           generate_release_notes: true
           body: |
-            cc-haha 增强修改版，基于上游 v0.9.3。
+            cc-haha 增强修改版，基于上游 v0.9.6。
 
             - 内置「经典暖色」（v0.3.2）与「经典暗色」（v0.4.3）
             - 默认关闭自动更新，避免被上游覆盖
